@@ -1,0 +1,107 @@
+<section aria-labelledby="cadastro-titulo">
+  <h2 id="cadastro-titulo">{{ editando() ? 'Editar beneficiário' : 'Cadastrar beneficiário' }}</h2>
+  @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+  @if (sucesso()) { <p class="sucesso" role="status">{{ sucesso() }}</p> }
+  @if (carregandoPlanos()) { <p role="status">Carregando planos…</p> }
+  @if (erroPlanos()) {
+    <p class="erro" role="alert">{{ erroPlanos() }}</p>
+    <button type="button" (click)="carregarPlanos()">Recarregar planos</button>
+  }
+  @if (!carregandoPlanos() && !erroPlanos() && !planos().length) { <p>Nenhum plano disponível para cadastro.</p> }
+  @if (congelado) { <p>Beneficiário inativo: altere a situação e salve para reativá-lo antes de editar seus dados.</p> }
+  <form #form="ngForm" (ngSubmit)="salvar(form)">
+    <fieldset [disabled]="salvando()">
+      <label>Nome completo
+        <input name="nome" [(ngModel)]="dados.nome_completo" required minlength="3" maxlength="120" autocomplete="name" [readonly]="congelado" />
+      </label>
+      <label>CPF (somente números)
+        <input name="cpf" [(ngModel)]="dados.cpf" required pattern="[0-9]{11}" maxlength="11" inputmode="numeric" [readonly]="!!editando()" />
+      </label>
+      <label>Data de nascimento
+        <input type="date" name="nascimento" [(ngModel)]="dados.data_nascimento" required [max]="hoje" [readonly]="congelado" />
+      </label>
+      <label>Plano
+        <select name="plano" [(ngModel)]="dados.plano_id" required [disabled]="congelado">
+          <option value="">Selecione um plano</option>
+          @if (planoIndisponivel) { <option [value]="dados.plano_id">{{ editando()?.plano_nome ?? 'Plano excluído' }} (indisponível)</option> }
+          @for (plano of planos(); track plano.id) { <option [value]="plano.id">{{ plano.nome }}</option> }
+        </select>
+      </label>
+      @if (editando()) {
+        <label>Situação
+          <select name="status" [(ngModel)]="status" required>
+            <option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option>
+          </select>
+        </label>
+      }
+      <div class="acoes">
+        <button type="submit" [disabled]="carregandoPlanos() || !!erroPlanos() || (!editando() && !planos().length)">
+          {{ salvando() ? 'Salvando…' : editando() ? 'Salvar alterações' : 'Cadastrar' }}
+        </button>
+        @if (editando()) { <button type="button" (click)="cancelar(form)">Cancelar edição</button> }
+      </div>
+    </fieldset>
+  </form>
+</section>
+
+<section aria-labelledby="lista-titulo" [attr.aria-busy]="carregando()">
+  <h2 id="lista-titulo">Beneficiários</h2>
+  <form class="filtros" (ngSubmit)="filtrar()">
+    <label>Situação
+      <select name="filtroStatus" [(ngModel)]="filtro.status">
+        <option value="">Todas</option><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option>
+      </select>
+    </label>
+    <label>Plano
+      <select name="filtroPlano" [(ngModel)]="filtro.plano_id">
+        <option value="">Todos</option>
+        @for (plano of planos(); track plano.id) { <option [value]="plano.id">{{ plano.nome }}</option> }
+      </select>
+    </label>
+    <label>Itens por página
+      <select name="tamanho" [(ngModel)]="filtro.tamanho" (ngModelChange)="filtrar()">
+        <option [ngValue]="10">10</option><option [ngValue]="20">20</option><option [ngValue]="50">50</option><option [ngValue]="100">100</option>
+      </select>
+    </label>
+    <button type="submit">Aplicar filtros</button>
+  </form>
+  @if (erroLista()) {
+    <p class="erro" role="alert">{{ erroLista() }}</p>
+    <button type="button" (click)="carregarLista()">Tentar novamente</button>
+  }
+  @if (carregando()) { <p role="status">Carregando beneficiários…</p> }
+  @if (confirmarExclusao(); as beneficiario) {
+    <div class="confirmacao" role="alert">
+      <p>Excluir {{ beneficiario.nome_completo }}?</p>
+      <button type="button" (click)="excluir(form)" [disabled]="!!excluindo()">{{ excluindo() ? 'Excluindo…' : 'Confirmar exclusão' }}</button>
+      <button type="button" (click)="confirmarExclusao.set(null)" [disabled]="!!excluindo()">Cancelar</button>
+    </div>
+  }
+  @if (!carregando() && !erroLista() && !itens().length) {
+    <p>Nenhum beneficiário encontrado para os filtros selecionados.</p>
+  }
+  @if (itens().length) {
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Nome completo</th><th>CPF</th><th>Nascimento</th><th>Situação</th><th>Plano</th><th>Ações</th></tr></thead>
+        <tbody>
+          @for (b of itens(); track b.id) {
+            <tr>
+              <td>{{ b.nome_completo }}</td><td>{{ b.cpf }}</td><td>{{ dataFormatada(b.data_nascimento) }}</td>
+              <td>{{ b.status }}</td><td>{{ nomePlano(b) }}</td>
+              <td class="acoes">
+                <button type="button" (click)="editar(b, form)" [disabled]="salvando() || !!excluindo() || carregando()">Editar</button>
+                <button type="button" (click)="confirmarExclusao.set(b)" [disabled]="salvando() || !!excluindo() || carregando()">Excluir</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <nav aria-label="Paginação de beneficiários" class="acoes paginacao">
+    <button type="button" (click)="mudarPagina(-1)" [disabled]="carregando() || !!erroLista() || filtro.pagina <= 1">Anterior</button>
+    <span>Página {{ filtro.pagina }} de {{ paginas }} · {{ total() }} registros</span>
+    <button type="button" (click)="mudarPagina(1)" [disabled]="carregando() || !!erroLista() || filtro.pagina >= paginas">Próxima</button>
+  </nav>
+</section>

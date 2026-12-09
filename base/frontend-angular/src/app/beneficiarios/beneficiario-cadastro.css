@@ -1,0 +1,18 @@
+section { padding: 1.5rem; background: white; border: 1px solid #dcdfe4; border-radius: 8px; margin-bottom: 1.25rem; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 1rem; max-width: 520px; }
+label { display: grid; gap: .4rem; font-size: .95rem; }
+input, select, button { font: inherit; padding: .65rem; border: 1px solid #a6adb9; border-radius: 4px; }
+input[readonly], select:disabled { background: #eef0f3; }
+button { background: #f5f7fa; cursor: pointer; color: #172033; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #3b72d6; outline-offset: 2px; }
+.erro { color: #a32020; } .sucesso { color: #17632c; }
+.filtros, .acoes { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+.filtros { align-items: end; margin-bottom: 1rem; }
+.tabela { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .75rem .5rem; border-bottom: 1px solid #dcdfe4; font-size: .9rem; }
+.paginacao { margin-top: 1rem; }
+.confirmacao { background: #fff3e2; border: 1px solid #bc7924; border-radius: 4px; padding: 1rem; margin-bottom: 1rem; }
+@media (max-width: 600px) { section { padding: 1rem; } .filtros > label { flex: 1 1 100%; } }

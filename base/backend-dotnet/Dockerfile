@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Original: FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Alinhado ao SDK instalado e ao global.json.
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 COPY Desafio.sln .
@@ -8,7 +10,8 @@ RUN dotnet restore src/Desafio.Api/Desafio.Api.csproj
 COPY src/ src/
 RUN dotnet publish src/Desafio.Api/Desafio.Api.csproj -c Release -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+# Original: FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS runtime
 WORKDIR /app
 
 COPY --from=build /app .

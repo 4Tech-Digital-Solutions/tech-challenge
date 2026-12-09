@@ -30,13 +30,17 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    public ContadorDeConsultas Contador { get; } = new();
+
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
 
         _fabrica = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
-                builder.UseSetting("ConnectionStrings:Postgres", _postgres.GetConnectionString()));
+                builder.UseSetting("ConnectionStrings:Postgres", _postgres.GetConnectionString())
+                    .ConfigureServices(services => services.AddDbContext<AppDbContext>(
+                        options => options.AddInterceptors(Contador))));
 
         Client = _fabrica.CreateClient();
 
