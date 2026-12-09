@@ -40,8 +40,12 @@ public class BeneficiarioServico(AppDbContext db)
     public async Task<Beneficiario> AtualizarAsync(Guid id, BeneficiarioAtualizarDados dados, CancellationToken cancellationToken)
     {
         var beneficiario = await ObterAsync(id, cancellationToken);
+        var planoAnterior = beneficiario.PlanoId;
         beneficiario.Atualizar(dados.NomeCompleto, dados.DataNascimento, dados.PlanoId, dados.Status);
-        if (!await db.Planos.AnyAsync(p => p.Id == dados.PlanoId, cancellationToken))
+        // SPEC 4.2: quem já estava no plano antes da exclusão continua vinculado a ele.
+        // Só uma troca de plano é nova referência e precisa apontar para plano existente.
+        if (dados.PlanoId != planoAnterior &&
+            !await db.Planos.AnyAsync(p => p.Id == dados.PlanoId, cancellationToken))
             throw new NaoProcessavelException("Plano não encontrado", [new("plano_id", "inexistente ou excluído")]);
         await db.SaveChangesAsync(cancellationToken);
         return beneficiario;

@@ -98,8 +98,22 @@ public class BeneficiariosRegressoesTests(ApiFixture fixture) : IAsyncLifetime
         await fixture.Client.DeleteAsync($"/planos/{Planos.Bronze}");
         var pagina = await (await fixture.Client.GetAsync("/beneficiarios")).CorpoAsync();
         Assert.Equal("Bronze", Assert.Single(pagina.GetProperty("dados").EnumerateArray()).GetProperty("plano_nome").GetString());
+
+        // Quem já estava no plano excluído continua editável sem trocar de plano (SPEC 4.2).
+        var mantendo = await fixture.Client.PutAsync($"/beneficiarios/{b.Id}", Http.Json(new {
+            nome_completo = "Nome Atualizado", data_nascimento = b.DataNascimento, plano_id = b.PlanoId, status = "INATIVO"
+        }));
+        Assert.Equal(HttpStatusCode.OK, mantendo.StatusCode);
+        Assert.Equal(Planos.Bronze, (await mantendo.CorpoAsync()).GetProperty("plano_id").GetGuid());
+    }
+
+    [Fact]
+    public async Task Trocar_para_plano_excluido_retorna_422()
+    {
+        var b = (await fixture.SemearBeneficiariosAsync(1, Planos.Prata)).Single();
+        await fixture.Client.DeleteAsync($"/planos/{Planos.Bronze}");
         var resposta = await fixture.Client.PutAsync($"/beneficiarios/{b.Id}", Http.Json(new {
-            nome_completo = b.NomeCompleto, data_nascimento = b.DataNascimento, plano_id = b.PlanoId, status = "ATIVO"
+            nome_completo = b.NomeCompleto, data_nascimento = b.DataNascimento, plano_id = Planos.Bronze, status = "ATIVO"
         }));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, resposta.StatusCode);
     }
