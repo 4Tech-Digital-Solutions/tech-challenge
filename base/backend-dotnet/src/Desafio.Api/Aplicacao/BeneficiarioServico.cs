@@ -63,7 +63,10 @@ public class BeneficiarioServico(AppDbContext db)
     {
         if (pagina < 1 || tamanho is < 1 or > 100)
             throw new ValidacaoException("Paginação inválida", [new("pagina/tamanho", "Página >= 1; tamanho entre 1 e 100")]);
-        var consulta = db.Beneficiarios.AsNoTracking();
+        // Filtro de exclusão explícito: o join abaixo usa IgnoreQueryFilters() para trazer o
+        // nome de plano excluído, e no EF isso desliga os filtros de TODAS as entidades da
+        // consulta, inclusive o HasQueryFilter de Beneficiário.
+        var consulta = db.Beneficiarios.AsNoTracking().Where(b => b.ExcluidoEm == null);
         if (status is not null)
         {
             if (status is not ("ATIVO" or "INATIVO"))
