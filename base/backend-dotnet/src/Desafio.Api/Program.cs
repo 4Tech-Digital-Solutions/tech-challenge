@@ -50,6 +50,22 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.Use(async (contexto, proximo) =>
+{
+    var inicio = System.Diagnostics.Stopwatch.GetTimestamp();
+    try
+    {
+        await proximo(contexto);
+    }
+    finally
+    {
+        app.Logger.LogInformation(
+            "Requisição {Metodo} {Rota} respondeu {StatusCode} em {DuracaoMs} ms",
+            contexto.Request.Method, contexto.Request.Path, contexto.Response.StatusCode,
+            System.Diagnostics.Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
+    }
+});
+
 app.UseMiddleware<TratamentoDeErroMiddleware>();
 
 app.UseCors(PoliticaDaWeb);
