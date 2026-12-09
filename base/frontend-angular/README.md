@@ -15,10 +15,27 @@ jeito que o módulo de Planos serve de referência no backend. Ela mostra:
 - estados de carregamento, erro e lista vazia tratados no template
 - `takeUntilDestroyed` cancelando a inscrição quando o componente sai da tela
 
-## O que falta
+## Beneficiários implementados
 
-A parte de Beneficiários: listagem com filtros combináveis e paginação, e o formulário de
-cadastro e edição. Siga o padrão do bloco de Planos.
+- Cadastro e edição com validação de campos, CPF sem máscara e nascimento no passado.
+- CPF somente leitura na edição; dados de inativos bloqueados até a reativação.
+- Listagem com nome do plano, filtros combináveis e paginação pelo servidor.
+- Exclusão confirmada, com remoção da tela somente após sucesso da API.
+- Erros 400, 409 e 422 exibidos na tela; carregamento e lista vazia tratados.
+- Consultas anteriores canceladas ao trocar filtros; inscrições canceladas ao destruir o componente.
+- Nome do plano obtido de GET /planos; plano excluído usa plano_nome da listagem como fallback.
+
+## Verificação
+
+```bash
+npm ci
+npm run build
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
+Os testes de componente usam respostas HTTP controladas para verificar preservação do item
+quando a exclusão falha, edição sem CPF, filtros sucessivos e estados da tela.
+No macOS, se necessário, informe o executável do Chrome pela variável CHROME_BIN.
 
 ## Como rodar
 
