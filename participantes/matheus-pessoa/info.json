@@ -1,0 +1,8 @@
+{
+  "identificador": "matheus-pessoa",
+  "nome": "Matheus Moreira Pessoa",
+  "email": "matheus.pessoa.dev@gmail.com",
+  "imagem_api": "mathe231/desafio-4tech-api:1.0.1",
+  "imagem_web": "mathe231/desafio-4tech-web:1.0.0",
+  "stack": ["dotnet-10", "postgres-17", "angular-20"]
+}
