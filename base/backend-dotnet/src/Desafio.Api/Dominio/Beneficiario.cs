@@ -8,6 +8,10 @@ public enum StatusBeneficiario
 
 public class Beneficiario
 {
+    public DateTime? ExcluidoEm { get; private set; }
+
+    public void Excluir() => ExcluidoEm = DateTime.UtcNow;
+
     public Guid Id { get; set; }
 
     public string NomeCompleto { get; set; } = null!;
